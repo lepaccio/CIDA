@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Semana 01 — Funciones vectoriales de variable real</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+    chtml: { fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2' }
+  };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy-deep: #08152C;
+    --navy-900: #102341;
+    --navy-700: #1A365D;
+    --navy-500: #2C5282;
+    --navy-300: #7B9FC9;
+    --cream: #FAF7F0;
+    --cream-muted: #F1ECE0;
+    --copper: #B8542C;
+    --copper-muted: #963F1E;
+    --copper-glow: rgba(184,84,44,0.35);
+    --success: #2D8659;
+    --danger: #B83A2C;
+    --violet: #6B46C1;
+    --text-on-dark: #FAF7F0;
+    --text-on-dark-muted: #A0AEC0;
+    --text-on-light: #08152C;
+    --text-on-light-muted: #4A5568;
+    --border-light: #E2D9C4;
+    --border-dark: #1A365D;
+    --page-w: 210mm;
+    --page-h: 297mm;
+  }
+
+  @page { size: A4; margin: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--cream-muted);
+    color: var(--text-on-light);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    width: var(--page-w);
+    height: var(--page-h);
+    margin: 0 auto;
+    page-break-after: always;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @media print {
+    body { background: white; }
+    .page { margin: 0; box-shadow: none; }
+  }
+  @media screen {
+    .page { margin: 20px auto; box-shadow: 0 4px 40px rgba(0,0,0,0.15); }
+  }
+
+  .copper { color: var(--copper); }
+  .navy { color: var(--navy-deep); }
+
+  /* ============ COVER ============ */
+  .cover {
+    background: var(--navy-deep);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 56px;
+    color: var(--text-on-dark);
+    position: relative;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(184,84,44,0.18) 0%, transparent 60%);
+    border-radius: 50%;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -150px; left: -150px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(44,82,130,0.25) 0%, transparent 60%);
+    border-radius: 50%;
+  }
+  .cover-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    position: relative; z-index: 2;
+  }
+  .cover-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(184,84,44,0.4); border-radius: 100px;
+    padding: 8px 20px; color: var(--copper);
+    font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .cover-badge-dot { width: 6px; height: 6px; background: var(--copper); border-radius: 50%; }
+  .cover-date { font-size: 12px; color: var(--text-on-dark-muted); letter-spacing: 0.05em; }
+  .cover-center {
+    flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px;
+    padding: 60px 0; position: relative; z-index: 2;
+  }
+  .cover-line { width: 64px; height: 2px; background: var(--copper); }
+  .cover-eyebrow {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--copper);
+  }
+  .cover-title {
+    font-family: 'Source Serif 4', serif; font-size: 56px; font-weight: 700;
+    line-height: 1.05; letter-spacing: -0.02em; max-width: 620px;
+  }
+  .cover-title .accent { color: var(--copper); }
+  .cover-subtitle {
+    font-size: 17px; font-weight: 300; line-height: 1.65;
+    color: var(--text-on-dark-muted); max-width: 520px;
+  }
+  .cover-features {
+    display: flex; gap: 32px; margin-top: 20px;
+  }
+  .cover-feature {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--text-on-dark);
+  }
+  .cover-feature-check {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: rgba(184,84,44,0.25); color: var(--copper);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .cover-bottom {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-top: 1px solid rgba(255,255,255,0.08); padding-top: 28px;
+    position: relative; z-index: 2;
+  }
+  .cover-prepared { font-size: 12px; color: var(--text-on-dark-muted); line-height: 1.6; }
+  .cover-prepared strong { color: var(--text-on-dark); font-weight: 600; }
+  .cover-brand { text-align: right; }
+  .cover-brand-name {
+    font-family: 'Source Serif 4', serif; font-weight: 700;
+    color: var(--copper); font-size: 16px; letter-spacing: 0.05em;
+  }
+  .cover-brand-sub { font-size: 11px; color: var(--text-on-dark-muted); margin-top: 2px; }
+
+  /* ============ CONTENT PAGES ============ */
+  .content {
+    background: var(--cream);
+    padding: 56px;
+    display: flex; flex-direction: column;
+  }
+  .page-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--copper); margin-bottom: 12px;
+  }
+  .page-title {
+    font-family: 'Source Serif 4', serif; font-size: 38px; font-weight: 700;
+    line-height: 1.1; color: var(--navy-deep); letter-spacing: -0.015em;
+    margin-bottom: 24px;
+  }
+  .page-title .accent { color: var(--copper); }
+  .page-intro {
+    font-size: 14px; line-height: 1.7; color: var(--text-on-light-muted);
+    max-width: 680px; margin-bottom: 28px;
+  }
+
+  h2.section {
+    font-family: 'Source Serif 4', serif; font-size: 24px; font-weight: 700;
+    color: var(--navy-deep); margin-top: 28px; margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  h2.section::after {
+    content: ''; display: block; width: 36px; height: 2px; background: var(--copper);
+    margin-top: 6px;
+  }
+  h3.subsection {
+    font-family: 'Source Serif 4', serif; font-size: 18px; font-weight: 600;
+    color: var(--navy-700); margin-top: 18px; margin-bottom: 6px;
+  }
+  h4.label {
+    font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy-500);
+    margin-top: 14px; margin-bottom: 6px;
+  }
+  p { font-size: 13px; line-height: 1.65; color: var(--text-on-light); margin-bottom: 10px; }
+  ul, ol { font-size: 13px; line-height: 1.65; padding-left: 22px; margin-bottom: 10px; }
+  ul li::marker { color: var(--copper); }
+  li { margin-bottom: 4px; }
+
+  code {
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+    background: var(--cream-muted); color: var(--copper-muted);
+    padding: 1px 5px; border-radius: 3px;
+  }
+
+  /* Math display blocks (rendered by MathJax) */
+  mjx-container[display="true"] {
+    margin: 12px 0 !important;
+    padding: 8px 12px;
+    background: var(--cream-muted);
+    border-left: 3px solid var(--copper);
+    border-radius: 4px;
+  }
+
+  /* ============ Cards ============ */
+  .card-dark {
+    background: var(--navy-900); color: var(--text-on-dark);
+    border-radius: 12px; padding: 20px 22px;
+    margin: 14px 0;
+    border: 1px solid var(--navy-700);
+  }
+  .card-dark h3 {
+    font-family: 'Source Serif 4', serif; font-size: 16px; font-weight: 700;
+    color: var(--copper); margin-bottom: 8px;
+  }
+  .card-dark p, .card-dark li { color: var(--text-on-dark); font-size: 12.5px; }
+
+  .callout-theorem {
+    background: var(--cream-muted); border-left: 4px solid var(--copper);
+    border-radius: 6px; padding: 16px 20px; margin: 16px 0;
+  }
+  .callout-theorem .label {
+    font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--copper); margin-bottom: 6px;
+  }
+  .callout-theorem .title {
+    font-family: 'Source Serif 4', serif; font-weight: 700;
+    color: var(--navy-deep); font-size: 15px; margin-bottom: 6px;
+  }
+
+  .callout-def {
+    background: white; border-left: 4px solid var(--navy-500);
+    border-radius: 6px; padding: 16px 20px; margin: 16px 0;
+    border-top: 1px solid var(--border-light);
+    border-right: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+  }
+  .callout-def .label {
+    font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--navy-500); margin-bottom: 6px;
+  }
+
+  .callout-note {
+    background: var(--cream-muted); border: 1px solid var(--border-light);
+    border-radius: 6px; padding: 12px 16px; margin: 12px 0;
+    font-style: italic; font-size: 12px; color: var(--text-on-light-muted);
+  }
+
+  .grid-2 {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    margin: 16px 0;
+  }
+
+  .quote {
+    border-left: 3px solid var(--copper);
+    padding: 6px 16px; margin: 14px 0;
+    font-style: italic; color: var(--navy-700);
+    font-size: 13px;
+  }
+
+  /* ============ Tables ============ */
+  table {
+    width: 100%; border-collapse: collapse; margin: 14px 0;
+    font-size: 12px;
+  }
+  table thead {
+    background: var(--navy-deep); color: var(--text-on-dark);
+  }
+  table th {
+    text-align: left; padding: 10px 14px;
+    font-family: 'Inter', sans-serif; font-weight: 600;
+    font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  table td { padding: 8px 14px; border-bottom: 1px solid var(--border-light); }
+  table tbody tr:nth-child(odd) { background: var(--cream-muted); }
+  table code { background: rgba(184,84,44,0.1); }
+
+  /* ============ Footer page ============ */
+  .page-footer {
+    margin-top: auto;
+    border-top: 1px solid var(--border-light);
+    padding-top: 14px;
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--text-on-light-muted);
+    letter-spacing: 0.05em;
+  }
+  .page-footer-num { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+
+  /* ============ Concept hero card ============ */
+  .concept-hero {
+    background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy-900) 100%);
+    color: var(--text-on-dark); border-radius: 14px;
+    padding: 28px 32px; margin: 20px 0;
+    position: relative; overflow: hidden;
+  }
+  .concept-hero::before {
+    content: ''; position: absolute;
+    top: -50px; right: -50px; width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(184,84,44,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .concept-hero .label {
+    font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--copper); margin-bottom: 10px;
+  }
+  .concept-hero h2 {
+    font-family: 'Source Serif 4', serif; font-size: 26px; font-weight: 700;
+    color: var(--text-on-dark); margin-bottom: 14px;
+    line-height: 1.15; position: relative; z-index: 2;
+  }
+  .concept-hero p {
+    color: var(--text-on-dark-muted); font-size: 13px; line-height: 1.7;
+    position: relative; z-index: 2;
+  }
+  .concept-hero strong { color: var(--copper); font-weight: 600; }
+
+  /* ============ Step cards ============ */
+  .steps {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+    margin: 16px 0;
+  }
+  .step {
+    background: white; border: 1px solid var(--border-light); border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .step-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600;
+    color: var(--copper); letter-spacing: 0.08em; margin-bottom: 6px;
+  }
+  .step-title {
+    font-family: 'Source Serif 4', serif; font-weight: 700; font-size: 14px;
+    color: var(--navy-deep); margin-bottom: 4px; line-height: 1.2;
+  }
+  .step-body { font-size: 11.5px; color: var(--text-on-light-muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="page cover">
+  <div class="cover-top">
+    <div class="cover-badge">
+      <span class="cover-badge-dot"></span>
+      Semana 01 · Notas de Curso
+    </div>
+    <div class="cover-date">Marzo 2026 — UNI 2026-1</div>
+  </div>
+
+  <div class="cover-center">
+    <div class="cover-line"></div>
+    <div class="cover-eyebrow">Capítulo 01 · Sesiones 01–03</div>
+    <h1 class="cover-title">
+      Funciones vectoriales<br>
+      <span class="accent">de variable real</span>
+    </h1>
+    <p class="cover-subtitle">
+      Definición, traza, dominio y operaciones. Topología y límites en $\mathbb{R}$.
+      Continuidad, diferenciabilidad como aproximación lineal y regla de la cadena.
+    </p>
+    <div class="cover-features">
+      <div class="cover-feature"><span class="cover-feature-check">✓</span> 3 clases dictadas</div>
+      <div class="cover-feature"><span class="cover-feature-check">✓</span> PD01 resuelta</div>
+      <div class="cover-feature"><span class="cover-feature-check">✓</span> Ref Hasser Cap 3</div>
+    </div>
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-prepared">
+      Cálculo Diferencial e Integral Avanzado<br>
+      <strong>CM2A1 · Facultad de Ciencias · UNI</strong>
+    </div>
+    <div class="cover-brand">
+      <div class="cover-brand-name">CIDA</div>
+      <div class="cover-brand-sub">Notas de Estudio</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PÁGINA 02 — MAPA CONCEPTUAL ============ -->
+<div class="page content">
+  <div class="page-eyebrow">01 — Mapa Conceptual</div>
+  <h1 class="page-title">El hilo conductor de <span class="accent">la semana</span></h1>
+  <p class="page-intro">
+    La semana introduce funciones vectoriales $f\colon X\subset\mathbb{R}\to\mathbb{R}^n$ como objeto base. Tres sesiones, tres movimientos: definir, medir cercanía, derivar. Cada sesión profundiza el siguiente nivel de abstracción.
+  </p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01 · SESIÓN 01</div>
+      <div class="step-title">Conceptos básicos</div>
+      <div class="step-body">$\operatorname{tra}(f)$, dominio, gráfica, operaciones, esbozo de la traza.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02 · SESIÓN 02</div>
+      <div class="step-title">Topología y límite</div>
+      <div class="step-body">Bolas $B(a,\varepsilon)$, puntos de acumulación/aislados, $\varepsilon$-$\delta$, álgebra.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03 · SESIÓN 03</div>
+      <div class="step-title">Continuidad y derivada</div>
+      <div class="step-body">Continuidad por coordenadas, $f'(t)$ como vector tangente, regla de la cadena, TVM.</div>
+    </div>
+  </div>
+
+  <div class="concept-hero">
+    <div class="label">Concepto raíz</div>
+    <h2>La derivada es la mejor aproximación lineal</h2>
+    <p>
+      Toda la semana —y todo el curso— gira alrededor de una sola idea: $f(t+h) = f(t) + L\cdot h + \mu(h)$ con $\mu(h)/h \to 0$. Esa transformación lineal $L$ <strong>es</strong> la derivada. Vector tangente, gradiente futuro, jacobiana futura: todos son la misma idea vestida distinto.
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>CM2A1 · Semana 01 · Funciones Vectoriales</span>
+    <span class="page-footer-num">Página 02</span>
+  </div>
+</div>
+
+<!-- ============ PÁGINA 03 — SESIÓN 01 ============ -->
+<div class="page content">
+  <div class="page-eyebrow">02 — Sesión 01</div>
+  <h1 class="page-title">Funciones vectoriales: <span class="accent">conceptos básicos</span></h1>
+
+  <div class="callout-def">
+    <div class="label">Definición</div>
+    <p>
+      Una <strong>función vectorial de variable real</strong> es $f\colon X\subset\mathbb{R}\to\mathbb{R}^n$, $f(t) = (f_1(t),\ldots,f_n(t))$, donde $f_1,\ldots,f_n$ son las <strong>funciones coordenadas</strong>, cada $f_i\colon X\to\mathbb{R}$ real de variable real.
+    </p>
+  </div>
+
+  <h3 class="subsection">Dominio, traza y gráfica</h3>
+  <ul>
+    <li><strong>Dominio</strong>: $\operatorname{Dom} f = \bigcap_{i=1}^n \operatorname{Dom} f_i$.</li>
+    <li><strong>Traza</strong>: $\operatorname{tra}(f) = \operatorname{Im}(f) = \{f(t):t\in X\} \subset \mathbb{R}^n$.</li>
+    <li><strong>Gráfica</strong>: $\operatorname{graf}(f) = \{(t, f(t)):t\in X\} \subset \mathbb{R}\times\mathbb{R}^n \cong \mathbb{R}^{n+1}$.</li>
+  </ul>
+
+  <h3 class="subsection">Operaciones</h3>
+  <p>Sean $f,g\colon X\to\mathbb{R}^n$:</p>
+  <ul>
+    <li>$(f\pm g)(t) = f(t)\pm g(t)$, con $\operatorname{Dom}(f\pm g) = \operatorname{Dom} f\cap \operatorname{Dom} g$.</li>
+    <li>Producto interno euclídeo: $\langle f,g\rangle(t) = \sum_{i=1}^n f_i(t)\,g_i(t)$.</li>
+    <li>Producto cruz (en $\mathbb{R}^3$): $(f\times g)(t)$.</li>
+    <li>Producto escalar–vectorial: $\varphi\cdot f$ con $\varphi\colon X\to\mathbb{R}$.</li>
+  </ul>
+
+  <div class="callout-theorem">
+    <div class="label">Ejemplo · Clase #1</div>
+    <p>
+      Sea $f(t) = \left(\dfrac{\cos t}{t},\,\dfrac{\sin t}{t},\,1-\dfrac{1}{t}\right)$, $t>0$. Probar que $\operatorname{tra}(f)$ nunca escapa del cono $\mathcal{C}\colon x^2+y^2 = (z-1)^2$.
+    </p>
+    <p>
+      $x^2+y^2 = (\cos^2 t + \sin^2 t)/t^2 = 1/t^2$ y $(z-1)^2 = 1/t^2$. Coinciden $\Rightarrow \operatorname{tra}(f)\subset\mathcal{C}$. ∎
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>CM2A1 · Semana 01 · Funciones Vectoriales</span>
+    <span class="page-footer-num">Página 03</span>
+  </div>
+</div>
+
+<!-- ============ PÁGINA 04 — SESIÓN 02 ============ -->
+<div class="page content">
+  <div class="page-eyebrow">03 — Sesión 02</div>
+  <h1 class="page-title">Topología y <span class="accent">límite</span></h1>
+
+  <h3 class="subsection">Bola abierta y puntos de acumulación</h3>
+  <p>$B(a,\varepsilon) = \{x\in\mathbb{R}: |x-a|<\varepsilon\}$ — intervalo abierto $(a-\varepsilon, a+\varepsilon)$.</p>
+
+  <div class="grid-2">
+    <div class="callout-def">
+      <div class="label">Punto de acumulación</div>
+      <p>$a$ es punto de acumulación de $X\subset\mathbb{R}$ si $\forall \varepsilon>0$, $(B(a,\varepsilon)\setminus\{a\})\cap X\neq\emptyset$. <em>$a$ no necesita estar en $X$.</em></p>
+    </div>
+    <div class="callout-def">
+      <div class="label">Punto aislado</div>
+      <p>$a\in X$ es aislado si $\exists\varepsilon>0$ tal que $(B(a,\varepsilon)\setminus\{a\})\cap X = \emptyset$.</p>
+    </div>
+  </div>
+
+  <p><strong>Notación:</strong> $X' = $ conjunto de puntos de acumulación de $X$.</p>
+
+  <div class="callout-theorem">
+    <div class="label">Definición de límite</div>
+    <div class="title">$\lim_{t\to a} f(t) = L$</div>
+    <p>
+      Sea $f\colon X\to\mathbb{R}^n$, $a$ punto de acumulación de $X$, $L\in\mathbb{R}^n$.
+    </p>
+    <p style="text-align:center; margin: 8px 0;">$\lim_{t\to a} f(t) = L \iff \forall\varepsilon>0\ \exists\,\delta>0:\ 0<|t-a|<\delta\ \land\ t\in X\Rightarrow \|f(t)-L\|<\varepsilon$</p>
+  </div>
+
+  <div class="callout-theorem">
+    <div class="label">Teorema · Límite por coordenadas</div>
+    <p style="text-align:center; margin: 6px 0;">$\lim_{t\to a} f(t) = L \iff \forall i:\ \lim_{t\to a} f_i(t) = L_i$</p>
+    <p style="font-size: 11.5px; margin-top: 8px;">
+      <em>Demostración ($\Leftarrow$, Clase #2)</em>: dado $\varepsilon>0$, tomar $\varepsilon/\sqrt{n}$. Existe $\delta_i>0$ con $|f_i(t)-l_i|<\varepsilon/\sqrt{n}$. Tomando $\delta=\min\{\delta_i\}$: $\|f(t)-L\| = \sqrt{\sum_i (f_i-l_i)^2} \leq \sqrt{n\cdot\varepsilon^2/n} = \varepsilon$. ∎
+    </p>
+  </div>
+
+  <h3 class="subsection">Álgebra de límites</h3>
+  <p>Si $\lim f = L$ y $\lim g = M$:</p>
+  <ul>
+    <li>$\lim(f\pm g) = L\pm M$</li>
+    <li>$\lim\langle f,g\rangle = \langle L,M\rangle$</li>
+    <li>$\lim(f\times g) = L\times M$ (en $\mathbb{R}^3$)</li>
+    <li>$\lim(\varphi\cdot f) = M\cdot L$ con $\varphi$ escalar</li>
+  </ul>
+
+  <div class="page-footer">
+    <span>CM2A1 · Semana 01 · Funciones Vectoriales</span>
+    <span class="page-footer-num">Página 04</span>
+  </div>
+</div>
+
+<!-- ============ PÁGINA 05 — SESIÓN 03 ============ -->
+<div class="page content">
+  <div class="page-eyebrow">04 — Sesión 03</div>
+  <h1 class="page-title">Continuidad y <span class="accent">diferenciabilidad</span></h1>
+
+  <h3 class="subsection">Continuidad</h3>
+  <p>$f$ es continua en $a$ si $\forall\varepsilon>0\ \exists\,\delta>0:\ |t-a|<\delta\Rightarrow \|f(t)-f(a)\|<\varepsilon$.</p>
+  <ul>
+    <li><strong>Por coordenadas:</strong> $f$ continua en $a \iff$ cada $f_i$ continua en $a$.</li>
+    <li>Si $a$ es pto de acumulación: $f$ continua en $a \iff \lim_{t\to a}f(t) = f(a)$.</li>
+    <li><strong>Obs:</strong> en puntos aislados toda $f$ es continua trivialmente.</li>
+  </ul>
+
+  <h3 class="subsection">Derivada (Clase #2)</h3>
+  <div class="callout-theorem">
+    <div class="label">Definición · Velocidad</div>
+    <p style="text-align:center; margin: 6px 0;">$V = f'(t) = \lim_{h\to 0} \dfrac{f(t+h) - f(t)}{h} \in \mathbb{R}^n$</p>
+  </div>
+  <ul>
+    <li>$f(t)$ posición $\Rightarrow f'(t)$ es la <strong>velocidad</strong>.</li>
+    <li>Rapidez: $r(t) = \|f'(t)\|$.</li>
+    <li>Recta tangente: $P(s) = f(t_0) + s\,f'(t_0)$, $s\in\mathbb{R}$.</li>
+  </ul>
+
+  <div class="concept-hero">
+    <div class="label">Definición avanzada · Clase #3</div>
+    <h2>Diferenciabilidad como aproximación lineal</h2>
+    <p>
+      $f$ es diferenciable en $t$ si existe transformación lineal $L\colon\mathbb{R}\to\mathbb{R}^n$ tal que
+      $f(t+h) = f(t) + L\cdot h + \mu(h)$ con $\mu(h)/h \to 0$. <strong>Equivalencia:</strong> $L = Df(t) = f'(t)$. Misma cosa, dos vestidos.
+    </p>
+  </div>
+
+  <h3 class="subsection">Álgebra de derivadas</h3>
+  <ul>
+    <li>$(f\pm g)' = f' \pm g'$</li>
+    <li>$(\alpha\cdot f)' = \alpha'\,f + \alpha\,f'$</li>
+    <li>$\langle f,g\rangle' = \langle f',g\rangle + \langle f,g'\rangle$</li>
+    <li>$(f\times g)' = f'\times g + f\times g'$ (en $\mathbb{R}^3$)</li>
+    <li>$(\|f\|)' = \langle f,f'\rangle/\|f\|$ (cuando $f\neq 0$)</li>
+  </ul>
+
+  <h3 class="subsection">Regla de la cadena</h3>
+  <p style="text-align:center;">$(f\circ\varphi)'(a) = f'(\varphi(a))\cdot\varphi'(a) = Df(\varphi(a))\cdot\varphi'(a)$</p>
+
+  <div class="page-footer">
+    <span>CM2A1 · Semana 01 · Funciones Vectoriales</span>
+    <span class="page-footer-num">Página 05</span>
+  </div>
+</div>
+
+<!-- ============ PÁGINA 06 — TVM + HASSER ============ -->
+<div class="page content">
+  <div class="page-eyebrow">05 — Teorema del valor medio</div>
+  <h1 class="page-title">TVM en $\mathbb{R}^n$: <span class="accent">no se generaliza directo</span></h1>
+
+  <p class="page-intro">
+    El TVM clásico falla en $\mathbb{R}^n$. Hay dos versiones correctas: por coordenadas y la generalizada vía producto interno.
+  </p>
+
+  <div class="grid-2">
+    <div class="card-dark" style="background: var(--danger); border-color: rgba(255,255,255,0.2);">
+      <h3 style="color: white;">✕ NO vale</h3>
+      <p style="color: white;">Para $f\colon\mathbb{R}\to\mathbb{R}^n$:</p>
+      <p style="text-align: center; font-size: 14px;">$\dfrac{f(b)-f(a)}{b-a} \neq f'(c)$</p>
+      <p style="color: white; font-size: 11.5px;">Cada coordenada da un $c_i$ distinto en general.</p>
+    </div>
+    <div class="card-dark" style="background: var(--success); border-color: rgba(255,255,255,0.2);">
+      <h3 style="color: white;">✓ Sí vale (versión gen.)</h3>
+      <p style="color: white;">$\exists c\in(a,b)$ tal que:</p>
+      <p style="text-align: center; font-size: 14px;">$\langle f(b)-f(a),\,f'(c)\rangle = 0$</p>
+      <p style="color: white; font-size: 11.5px;">Demostración por Rolle aplicado a $g(x)=\langle f(b)-f(a),f(x)\rangle$.</p>
+    </div>
+  </div>
+
+  <div class="callout-theorem">
+    <div class="label">Corolario importante</div>
+    <p>Si $\|f(t)\|$ es constante $\Rightarrow \langle f(t),\,f'(t)\rangle = 0$.</p>
+    <p style="font-size: 11.5px; margin-top: 6px;">
+      <em>Aplicación directa</em>: para una curva en una esfera, el vector tangente es ortogonal al vector posición.
+    </p>
+  </div>
+
+  <h2 class="section">Mapeo a Hasser-Sullivan-LaSalle</h2>
+  <p>Toda esta semana corresponde a <strong>Hasser Capítulo 3 — Funciones vectoriales de una variable real</strong> (pp. 97-160).</p>
+
+  <table>
+    <thead>
+      <tr><th>Tema clase</th><th>Hasser §</th><th>Páginas</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Definición $f\colon\mathbb{R}\to\mathbb{R}^n$, traza</td><td><code>§2</code></td><td>98–101</td></tr>
+      <tr><td>Límite</td><td><code>§3</code></td><td>101–107</td></tr>
+      <tr><td>Continuidad</td><td><code>§4</code></td><td>108–110</td></tr>
+      <tr><td>Curvas</td><td><code>§5</code></td><td>110–115</td></tr>
+      <tr><td>Derivada</td><td><code>§6</code></td><td>115–123</td></tr>
+      <tr><td>Teoremas sobre la derivada</td><td><code>§7</code></td><td>123–129</td></tr>
+      <tr><td>Diferencial</td><td><code>§8</code></td><td>129–130</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout-note">
+    Para profundizar antes del parcial, lee <strong>Hasser §6 y §7</strong> — cubren con rigor la derivada y el TVM generalizado, con la misma notación que usa el profe.
+  </div>
+
+  <div class="page-footer">
+    <span>CM2A1 · Semana 01 · Funciones Vectoriales</span>
+    <span class="page-footer-num">Página 06</span>
+  </div>
+</div>
+
+<!-- ============ PÁGINA 07 — CIERRE ============ -->
+<div class="page content">
+  <div class="page-eyebrow">06 — Lo que sigue</div>
+  <h1 class="page-title">De Sesión 03 a <span class="accent">Sesión 04</span></h1>
+  <p class="page-intro">
+    La Clase #3 cierra con la apertura de la integración (preámbulo Sesión 04): partición, norma de partición, puntillación. Estos preparan la integral $\int_a^b f(t)\,dt$ por sumas de Riemann coordenada a coordenada.
+  </p>
+
+  <div class="grid-2">
+    <div class="callout-def">
+      <div class="label">Partición</div>
+      <p>$P = \{t_0,t_1,\ldots,t_n\}$ con $t_0 = a < t_1 < \cdots < t_n = b$.</p>
+    </div>
+    <div class="callout-def">
+      <div class="label">Norma de la partición</div>
+      <p>$|P| = \max_i |t_i - t_{i-1}|$.</p>
+    </div>
+  </div>
+
+  <div class="callout-def">
+    <div class="label">Puntillación</div>
+    <p>$\Xi = \{P_1,\ldots,P_n\}$ con $P_i\in[t_{i-1}, t_i]$. Define los puntos donde se evalúa $f$ en cada subintervalo.</p>
+  </div>
+
+  <h2 class="section">Próxima parada — Semana 02</h2>
+  <p>Sesiones 04–06 cubren:</p>
+  <ul>
+    <li><strong>Integración</strong> de $f\colon\mathbb{R}\to\mathbb{R}^n$ por coordenadas.</li>
+    <li><strong>Longitud de arco</strong>: $L = \int_a^b \|f'(t)\|\,dt$.</li>
+    <li><strong>Parametrización por longitud de arco</strong>: $\alpha(s)$ con $\|\alpha'(s)\| = 1$.</li>
+    <li><strong>Triedro de Frenet</strong>: $T(t)$, $N(t)$, $B(t)$.</li>
+    <li><strong>Curvatura</strong> $\kappa = \|f'\times f''\|/\|f'\|^3$ y <strong>torsión</strong> $\tau$.</li>
+    <li><strong>Plano osculador, normal, rectificante</strong>.</li>
+    <li><strong>Fórmulas de Frenet</strong>.</li>
+  </ul>
+
+  <div class="concept-hero" style="margin-top: 20px;">
+    <div class="label">Práctica dirigida PD01</div>
+    <h2>12 ejercicios resueltos en el solucionario</h2>
+    <p>
+      Sobre Sesiones 01–03. Disponible en <code style="background: rgba(184,84,44,0.2); color: var(--copper);">PD1_Sesiones_01-03/SOLUCIONARIO.md</code>. Incluye ejercicios 1–21 con fundamentación teórica para reclamos.
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>CM2A1 · Semana 01 · Funciones Vectoriales</span>
+    <span class="page-footer-num">Página 07</span>
+  </div>
+</div>
+
+</body>
+</html>
